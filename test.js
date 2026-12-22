@@ -1,6 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {roundTo, roundToUp, roundToDown} from './index.js';
+import {
+	roundTo,
+	roundToUp,
+	roundToDown,
+	roundToSignificant,
+	roundToMultiple,
+} from './index.js';
 
 test('roundTo()', () => {
 	assert.equal(roundTo(0.129, 3), 0.129);
@@ -232,4 +238,38 @@ test('an extreme precision does not return NaN', () => {
 	assert.equal(roundTo(1.5, 309), 1.5);
 	assert.equal(roundTo(5e-324, 324), 5e-324);
 	assert.equal(roundTo(1.5, -400), 0);
+});
+
+test('roundToSignificant()', () => {
+	assert.equal(roundToSignificant(1234.56, 2), 1200);
+	assert.equal(roundToSignificant(0.001234, 2), 0.0012);
+	assert.equal(roundToSignificant(1234.56, 1), 1000);
+	assert.equal(roundToSignificant(-1234.56, 2), -1200);
+	assert.equal(roundToSignificant(0, 2), 0);
+	assert.equal(roundToSignificant(1.234, 4), 1.234);
+	assert.equal(roundToSignificant(1.2345, 3), 1.23);
+	assert.equal(roundToSignificant(1260, 2, {roundingRule: 'up'}), 1300);
+	assert.throws(() => roundToSignificant(1.23, 0), {message: 'Expected digits to be a positive integer'});
+	assert.throws(() => roundToSignificant(1.23, -1), {message: 'Expected digits to be a positive integer'});
+	assert.throws(() => roundToSignificant('1.23', 2), {message: 'Expected value to be a number'});
+});
+
+test('roundToMultiple()', () => {
+	assert.equal(roundToMultiple(12, 5), 10);
+	assert.equal(roundToMultiple(13, 5), 15);
+	assert.equal(roundToMultiple(-12, 5), -10);
+	assert.equal(roundToMultiple(0, 5), 0);
+	assert.equal(roundToMultiple(13.5, 5), 15);
+	assert.equal(roundToMultiple(12, 0.5), 12);
+	assert.throws(() => roundToMultiple(12, 0), {message: 'Expected multiple to be a positive finite number'});
+	assert.throws(() => roundToMultiple(12, -5), {message: 'Expected multiple to be a positive finite number'});
+	assert.throws(() => roundToMultiple(12, NaN), {message: 'Expected multiple to be a positive finite number'});
+	assert.throws(() => roundToMultiple('12', 5), {message: 'Expected value to be a number'});
+});
+
+test('roundTo() maps over an array', () => {
+	assert.deepEqual(roundTo([1.234, 5.678], 2), [1.23, 5.68]);
+	assert.deepEqual(roundTo([], 2), []);
+	assert.deepEqual(roundTo([1.005], 2), [1.01]);
+	assert.deepEqual(roundTo([1262.48], -1), [1260]);
 });

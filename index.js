@@ -33,13 +33,19 @@ const roundingRules = {
 	},
 };
 
-function round(number, precision, roundingRule) {
-	if (typeof number !== 'number') {
-		throw new TypeError('Expected value to be a number');
-	}
+function resolveRoundingRule(options) {
+	const {roundingRule = 'toNearestOrAwayFromZero'} = options ?? {};
 
 	if (typeof roundingRule !== 'string' || !Object.hasOwn(roundingRules, roundingRule)) {
 		throw new TypeError(`Unknown rounding rule: ${roundingRule}`);
+	}
+
+	return roundingRule;
+}
+
+function round(number, precision, roundingRule) {
+	if (typeof number !== 'number') {
+		throw new TypeError('Expected value to be a number');
 	}
 
 	// A non-finite value, or a precision of `Infinity`, means there is nothing to round.
@@ -83,8 +89,10 @@ function round(number, precision, roundingRule) {
 	return Number(`${result}e${-precision}`);
 }
 
-export function roundTo(number, precision, {roundingRule = 'toNearestOrAwayFromZero'} = {}) {
-	return round(number, precision, roundingRule);
+export function roundTo(number, precision, options = {}) {
+	return Array.isArray(number)
+		? number.map(element => roundTo(element, precision, options))
+		: round(number, precision, resolveRoundingRule(options));
 }
 
 export function roundToUp(number, precision) {
@@ -93,4 +101,42 @@ export function roundToUp(number, precision) {
 
 export function roundToDown(number, precision) {
 	return round(number, precision, 'down');
+}
+
+export function roundToSignificant(number, digits, options = {}) {
+	if (typeof number !== 'number') {
+		throw new TypeError('Expected value to be a number');
+	}
+
+	if (!Number.isSafeInteger(digits) || digits < 1) {
+		throw new TypeError('Expected digits to be a positive integer');
+	}
+
+	if (number === 0 || !Number.isFinite(number)) {
+		return number;
+	}
+
+	const rule = resolveRoundingRule(options);
+	const exponent = Math.floor(Math.log10(Math.abs(number)));
+	const magnitude = 10 ** exponent;
+	const scaled = number / magnitude;
+
+	return round(scaled, digits - 1, rule) * magnitude;
+}
+
+export function roundToMultiple(number, multiple, options = {}) {
+	if (typeof number !== 'number') {
+		throw new TypeError('Expected value to be a number');
+	}
+
+	if (typeof multiple !== 'number' || !Number.isFinite(multiple) || multiple <= 0) {
+		throw new TypeError('Expected multiple to be a positive finite number');
+	}
+
+	if (!Number.isFinite(number)) {
+		return number;
+	}
+
+	const rule = resolveRoundingRule(options);
+	return round(number / multiple, 0, rule) * multiple;
 }

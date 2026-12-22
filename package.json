@@ -1,11 +1,10 @@
 {
-	"name": "round-to",
-	"version": "8.0.1",
-	"description": "Round a number to a specific number of decimal places: `1.234` → `1.2`",
+	"name": "round-to-ongikan",
+	"version": "8.0.1-ongikan.1",
+	"description": "ONGIKAN variant of sindresorhus/round-to: round numbers to decimals, significant digits, multiples, and over arrays.",
 	"license": "MIT",
-	"repository": "sindresorhus/round-to",
-	"funding": "https://github.com/sponsors/sindresorhus",
-	"author": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com)",
+	"repository": "ONGIKAN/round-to-ongikan",
+	"author": "Sindre Sorhus <sindresorhus@gmail.com> (https://sindresorhus.com) — ONGIKAN variant",
 	"type": "module",
 	"exports": {
 		"types": "./index.d.ts",
@@ -20,7 +19,8 @@
 	},
 	"files": [
 		"index.js",
-		"index.d.ts"
+		"index.d.ts",
+		"NOTICE"
 	],
 	"keywords": [
 		"round",
@@ -30,8 +30,10 @@
 		"ceil",
 		"floor",
 		"math",
-		"increment",
-		"precision"
+		"precision",
+		"significant-digits",
+		"multiple",
+		"array"
 	],
 	"devDependencies": {
 		"xo": "^5.0.1"

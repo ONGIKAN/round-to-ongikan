@@ -1,0 +1,15 @@
+round-to-ongikan
+================
+
+This repository is a fork/variant of the upstream project:
+
+  Upstream: https://github.com/sindresorhus/round-to
+  Baseline commit: e7ce97d8c3d59c2ff5851a1307a129830dfcb10e
+  Upstream version: 8.0.1
+
+The upstream `license` file is preserved byte-for-byte and remains the MIT
+license as published upstream. The additions and modifications made in this
+variant are licensed under the same MIT license as the upstream project.
+
+Upstream copyright: Copyright (c) Sindre Sorhus <sindresorhus@gmail.com>
+(https://sindresorhus.com)

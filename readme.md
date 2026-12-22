@@ -1,20 +1,26 @@
-# round-to
+# round-to-ongikan
 
-> Round a number to a specific number of decimal places: `1.234` → `1.2`
+> ONGIKAN variant of [`sindresorhus/round-to`](https://github.com/sindresorhus/round-to) (MIT, baseline 8.0.1). Rounds a number to a specific number of decimal places, significant digits, or a nearest multiple, and maps rounding over arrays.
 
-> [!TIP]
-> If you only need a string, use `number.toFixed(precision)`.
+> [!NOTE]
+> This is a downstream variant. Upstream code, copyright, and the upstream `license` file are preserved unchanged; see [`NOTICE`](./NOTICE) for the upstream URL, baseline commit, and license terms.
 
 ## Install
 
 ```sh
-npm install round-to
+npm install round-to-ongikan
 ```
 
 ## Usage
 
 ```js
-import {roundTo, roundToUp, roundToDown} from 'round-to';
+import {
+	roundTo,
+	roundToUp,
+	roundToDown,
+	roundToSignificant,
+	roundToMultiple,
+} from 'round-to-ongikan';
 
 roundTo(1.234, 2);
 //=> 1.23
@@ -24,6 +30,15 @@ roundToUp(1.234, 2);
 
 roundToDown(1.234, 2);
 //=> 1.23
+
+roundToSignificant(1234.56, 2);
+//=> 1200
+
+roundToMultiple(13, 5);
+//=> 15
+
+roundTo([1.234, 5.678], 2);
+//=> [1.23, 5.68]
 ```
 
 Numbers are rounded to a specific number of fractional digits. Specifying a negative `precision` will round to any number of places to the left of the decimal.
@@ -49,6 +64,8 @@ roundTo(0.1231782638, Infinity);
 
 Round the decimals with [`Math.round`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/round) by default, after floating-point noise normalization.
 
+If `number` is an array, every element is rounded with the same precision and options, and the resulting array is returned.
+
 You can specify different rounding rules using the `roundingRule` option. The default behavior rounds away from zero for 0.5 cases (traditional rounding), but you can use banker's rounding, round up/down, or other rules.
 
 ```js
@@ -69,6 +86,10 @@ roundTo(5.2, 0, {roundingRule: 'up'});
 //=> 6
 roundTo(-5.2, 0, {roundingRule: 'up'});
 //=> -5
+
+// Map over an array
+roundTo([1.234, 5.678], 2);
+//=> [1.23, 5.68]
 ```
 
 ### roundToUp(number, precision)
@@ -79,17 +100,35 @@ Round up the decimals with [`Math.ceil`](https://developer.mozilla.org/en-US/doc
 
 Round down the decimals with [`Math.floor`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/floor), after floating-point noise normalization.
 
-#### number
+### roundToSignificant(number, digits, options?)
 
-Type: `number`
+Round a number to a specific number of significant digits.
 
-The number to adjust.
+```js
+roundToSignificant(1234.56, 2);
+//=> 1200
 
-#### precision
+roundToSignificant(0.001234, 2);
+//=> 0.0012
+```
 
-Type: `number` *(Integer or Infinity)*
+- `digits` must be a positive integer.
+- Non-finite values and `0` are returned unchanged.
 
-The number of decimal places.
+### roundToMultiple(number, multiple, options?)
+
+Round a number to the nearest multiple of `multiple`.
+
+```js
+roundToMultiple(12, 5);
+//=> 10
+
+roundToMultiple(13, 5);
+//=> 15
+```
+
+- `multiple` must be a positive finite number.
+- Non-finite `number` values are returned unchanged.
 
 #### options
 
@@ -109,16 +148,14 @@ The rounding rule to use after floating-point noise normalization:
 - `'towardZero'` - Round toward zero (truncate).
 - `'awayFromZero'` - Round away from zero.
 
-Examples:
+## Test
 
-```js
-roundTo(5.5, 0, {roundingRule: 'toNearestOrEven'});
-//=> 6
-roundTo(4.5, 0, {roundingRule: 'toNearestOrEven'});
-//=> 4
-
-roundTo(-5.2, 0, {roundingRule: 'towardZero'});
-//=> -5
-roundTo(-5.8, 0, {roundingRule: 'towardZero'});
-//=> -5
+```sh
+npm test
 ```
+
+Runs `xo` followed by `node --test`, the same test chain as upstream.
+
+## License
+
+MIT — see the upstream `license` file (preserved unchanged) and [`NOTICE`](./NOTICE). The variant's additions follow the upstream MIT license.

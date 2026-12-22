@@ -79,6 +79,7 @@ roundTo(0.1231782638, Infinity);
 ```
 */
 export function roundTo(number: number, precision: number, options?: Options): number;
+export function roundTo(numbers: readonly number[], precision: number, options?: Options): number[];
 
 /**
 Round up the decimals with [`Math.ceil`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Math/ceil), after floating-point noise normalization.
@@ -115,3 +116,43 @@ roundToDown(1.234, 2);
 ```
 */
 export function roundToDown(number: number, precision: number): number;
+
+/**
+Round a number to a specific number of significant digits.
+
+@param number - The number to adjust.
+@param digits - Number of significant digits to keep.
+@param options - Rounding options.
+
+@example
+```
+import {roundToSignificant} from 'round-to';
+
+roundToSignificant(1234.56, 2);
+//=> 1200
+
+roundToSignificant(0.001234, 2);
+//=> 0.0012
+```
+*/
+export function roundToSignificant(number: number, digits: number, options?: Options): number;
+
+/**
+Round a number to the nearest multiple of `multiple`.
+
+@param number - The number to adjust.
+@param multiple - The step size to round to. Must be a positive finite number.
+@param options - Rounding options.
+
+@example
+```
+import {roundToMultiple} from 'round-to';
+
+roundToMultiple(12, 5);
+//=> 10
+
+roundToMultiple(13, 5);
+//=> 15
+```
+*/
+export function roundToMultiple(number: number, multiple: number, options?: Options): number;
